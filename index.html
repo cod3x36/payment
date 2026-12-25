@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#04060c" />
+<title>Deposit — Bitcoin Trading System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #04060c;
+    --bg-2: #070b14;
+    --panel: rgba(12, 17, 30, 0.6);
+    --panel-2: rgba(19, 24, 38, 0.72);
+    --border: rgba(120, 160, 255, 0.14);
+    --border-bright: rgba(120, 160, 255, 0.32);
+    --text: #e8edff;
+    --muted: #7c8aa8;
+    --muted-2: #4a556e;
+    --gold: #f7931a;
+    --gold-glow: rgba(247, 147, 26, 0.5);
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --blue: #3b82f6;
+    --blue-glow: rgba(59, 130, 246, 0.35);
+    --purple: #a855f7;
+    --purple-glow: rgba(168, 85, 247, 0.35);
+    --xmas-red: #dc2626;
+    --xmas-red-glow: rgba(220, 38, 38, 0.5);
+    --xmas-green: #16a34a;
+    --xmas-green-glow: rgba(22, 163, 74, 0.5);
+    --xmas-gold: #fde68a;
+    --radius: clamp(12px, 1.8vw, 18px);
+    --gap: clamp(10px, 1.6vw, 16px);
+    --pad: clamp(14px, 2.4vw, 24px);
+    --fs-xs: clamp(10px, 1.4vw, 11.5px);
+    --fs-sm: clamp(11.5px, 1.6vw, 13px);
+    --fs-base: clamp(12.5px, 1.8vw, 14px);
+    --fs-md: clamp(14px, 2.2vw, 16px);
+    --fs-lg: clamp(16px, 2.8vw, 19px);
+    --fs-xl: clamp(18px, 3.4vw, 24px);
+    --fs-2xl: clamp(22px, 4vw, 34px);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Monaco, monospace;
+    --font-display: 'Orbitron', 'Inter', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-size: var(--fs-base);
+    line-height: 1.5;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  .aurora {
+    position: fixed; inset: -20%; z-index: -3;
+    background:
+      radial-gradient(600px 400px at 15% 10%, rgba(220, 38, 38, 0.16), transparent 65%),
+      radial-gradient(700px 500px at 85% 20%, rgba(22, 163, 74, 0.16), transparent 65%),
+      radial-gradient(600px 400px at 50% 90%, rgba(253, 230, 138, 0.10), transparent 65%),
+      linear-gradient(180deg, #04060c 0%, #070b14 100%);
+  }
+  .noise {
+    position: fixed; inset: 0; z-index: -1; opacity: 0.03; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Snow */
+  .snow-layer { position: fixed; inset: 0; pointer-events: none; z-index: 250; overflow: hidden; contain: strict; }
+  .snowflake {
+    position: absolute; top: -10px; color: #fff; opacity: 0.85;
+    text-shadow: 0 0 6px rgba(255,255,255,0.5);
+    animation-name: snowfall; animation-timing-function: linear;
+    animation-iteration-count: infinite; will-change: transform;
+  }
+  @keyframes snowfall {
+    0% { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+    100% { transform: translate3d(var(--drift, 40px), 110vh, 0) rotate(var(--spin, 360deg)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .snow-layer { display: none; } }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: clamp(10px, 1.6vw, 14px) clamp(14px, 3vw, 32px);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    background: rgba(4, 6, 12, 0.7);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .tb-left { display: flex; align-items: center; gap: clamp(10px, 1.6vw, 16px); min-width: 0; }
+  .brand-orb {
+    width: clamp(28px, 4.6vw, 34px); height: clamp(28px, 4.6vw, 34px);
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--xmas-red), var(--xmas-green), var(--xmas-red));
+    display: grid; place-items: center; position: relative;
+    box-shadow: 0 0 20px var(--xmas-red-glow); flex-shrink: 0;
+  }
+  .brand-orb::before {
+    content: ""; position: absolute; inset: 3px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.5), #04060c 70%);
+  }
+  .brand-orb span {
+    position: relative; z-index: 1;
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(12px, 2vw, 15px); color: #fff;
+  }
+  .tb-title { min-width: 0; }
+  .tb-title h1 {
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(12px, 2vw, 15px); letter-spacing: 1px; line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tb-title h1 b { color: var(--xmas-red); }
+  .tb-title .tb-sub {
+    font-size: var(--fs-xs); color: var(--muted); font-family: var(--font-mono);
+    letter-spacing: 0.5px; margin-top: 2px;
+  }
+  .tb-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-link {
+    padding: 8px 14px; border-radius: 999px;
+    background: transparent; border: 1px solid var(--border-bright);
+    color: var(--text); text-decoration: none;
+    font-weight: 600; font-size: var(--fs-sm);
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .nav-link:hover { border-color: var(--xmas-red); color: var(--xmas-red); }
+  @media (max-width: 560px) {
+    .tb-sub { display: none; }
+    .nav-link { padding: 7px 12px; font-size: var(--fs-xs); }
+  }
+
+  .wrap { max-width: 980px; margin: 0 auto; padding: clamp(14px, 2.4vw, 28px); }
+
+  .page-head {
+    text-align: center;
+    margin-bottom: clamp(20px, 3vw, 32px);
+  }
+  .page-kicker {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs); letter-spacing: 2px;
+    color: var(--xmas-red); text-transform: uppercase;
+    font-weight: 600; margin-bottom: 8px;
+  }
+  .page-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(22px, 4vw, 34px);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .page-sub {
+    font-size: var(--fs-md); color: var(--muted);
+    max-width: 560px; margin: 0 auto; line-height: 1.55;
+  }
+
+  /* Method selector */
+  .method-tabs {
+    display: flex; gap: 4px; padding: 4px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    margin-bottom: var(--gap);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .method-tabs::-webkit-scrollbar { display: none; }
+  .method-tab {
+    padding: clamp(10px, 1.6vw, 12px) clamp(14px, 2.4vw, 20px);
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: var(--fs-sm); font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap; flex: 1;
+    text-align: center; min-height: 44px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    border: none; background: transparent;
+    font-family: var(--font-sans);
+  }
+  .method-tab:hover { color: var(--text); }
+  .method-tab.active {
+    background: linear-gradient(135deg, rgba(220,38,38,0.16), rgba(22,163,74,0.12));
+    color: #fca5a5;
+    box-shadow: 0 0 0 1px rgba(220,38,38,0.32);
+  }
+  .method-tab .mt-icon { font-size: 16px; }
+
+  /* Panels */
+  .panel { display: none; }
+  .panel.active { display: block; animation: panelIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes panelIn {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--pad);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    position: relative; overflow: hidden; min-width: 0;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    pointer-events: none;
+  }
+  .card h3 {
+    font-size: var(--fs-xs); color: var(--muted); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px;
+  }
+
+  /* Currency converter */
+  .converter-card {
+    background:
+      radial-gradient(400px 200px at 100% 0%, rgba(22,163,74,0.14), transparent 65%),
+      var(--panel);
+    border-color: rgba(22,163,74,0.28);
+    margin-bottom: var(--gap);
+  }
+  .conv-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: clamp(10px, 1.6vw, 16px);
+    align-items: center;
+    margin-top: 12px;
+  }
+  @media (max-width: 560px) { .conv-grid { grid-template-columns: 1fr; } }
+  .conv-field { display: flex; flex-direction: column; gap: 6px; }
+  .conv-field label {
+    font-size: var(--fs-xs); color: var(--muted);
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px;
+  }
+  .conv-input-wrap {
+    display: flex; align-items: center;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(11,15,24,0.7);
+    border: 1px solid var(--border-bright);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .conv-input-wrap:focus-within {
+    border-color: var(--xmas-green);
+    box-shadow: 0 0 0 4px rgba(22,163,74,0.12);
+  }
+  .conv-currency {
+    font-family: var(--font-mono); font-size: var(--fs-sm);
+    color: var(--muted); font-weight: 700;
+    padding-right: 10px;
+    border-right: 1px solid var(--border);
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .conv-input-wrap input {
+    flex: 1; min-width: 0;
+    background: transparent; border: none; outline: none;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: clamp(14px, 2.4vw, 16px); font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    -webkit-appearance: none; appearance: none;
+  }
+  .conv-input-wrap input::-webkit-outer-spin-button,
+  .conv-input-wrap input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .conv-input-wrap input[type=number] { -moz-appearance: textfield; }
+  .conv-arrow {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-bright);
+    display: grid; place-items: center;
+    font-size: 16px; color: var(--muted);
+    flex-shrink: 0;
+  }
+  @media (max-width: 560px) { .conv-arrow { transform: rotate(90deg); margin: 0 auto; } }
+  .conv-rate {
+    text-align: center;
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+  .conv-rate strong { color: var(--xmas-gold); }
+
+  /* Info block */
+  .info-block {
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .info-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .info-label {
+    font-size: var(--fs-xs); color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .info-value {
+    font-family: var(--font-mono);
+    font-size: var(--fs-sm); font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    flex: 1; min-width: 0; text-align: right;
+  }
+  .copy-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    font-size: var(--fs-xs); font-weight: 600;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-sans);
+    min-height: 32px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .copy-btn:hover { border-color: var(--xmas-green); color: var(--xmas-green); }
+  .copy-btn.copied {
+    background: rgba(34,197,94,0.16);
+    border-color: rgba(34,197,94,0.5);
+    color: var(--green);
+  }
+
+  /* Note */
+  .note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.28);
+    color: var(--text);
+  }
+  .note.warn { background: rgba(220,38,38,0.08); border-color: rgba(220,38,38,0.32); }
+  .note strong { color: var(--xmas-gold); }
+  .note.warn strong { color: #fca5a5; }
+  .note .n-icon { margin-right: 6px; }
+
+  /* Crypto asset tabs (inside crypto panel) */
+  .asset-tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: var(--gap);
+  }
+  .asset-tab {
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs); font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 40px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+  .asset-tab:hover { color: var(--text); border-color: var(--border-bright); }
+  .asset-tab.active {
+    background: linear-gradient(135deg, rgba(220,38,38,0.16), rgba(22,163,74,0.12));
+    border-color: rgba(220,38,38,0.42);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(220,38,38,0.2);
+  }
+  .asset-tab .at-dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 9px; font-weight: 800; color: #000;
+    flex-shrink: 0;
+  }
+  .asset-tab .at-dot.BTC { background: linear-gradient(135deg, #f7931a, #ffb84d); }
+  .asset-tab .at-dot.ETH { background: linear-gradient(135deg, #627eea, #8b9ff5); }
+  .asset-tab .at-dot.USDT { background: linear-gradient(135deg, #26a17b, #4ed4a6); }
+  .asset-tab .at-dot.USDC { background: linear-gradient(135deg, #2775ca, #4e91e5); }
+  .asset-tab .at-dot.SOL { background: linear-gradient(135deg, #9945ff, #c084fc); }
+  .asset-tab .at-net {
+    font-size: 9px; color: var(--muted);
+    padding: 2px 6px; border-radius: 999px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    letter-spacing: 0.5px;
+  }
+  .asset-tab.active .at-net { color: var(--xmas-gold); border-color: rgba(253,230,138,0.32); }
+
+  /* Crypto detail card */
+  .crypto-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--pad);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  }
+  .crypto-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .crypto-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(16px, 2.6vw, 20px);
+    letter-spacing: -0.3px;
+    line-height: 1.15;
+  }
+  .crypto-net {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(59,130,246,0.14); color: var(--blue);
+    border: 1px solid rgba(59,130,246,0.3);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs); font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  .crypto-net.warn { background: rgba(245,158,11,0.14); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+
+  /* QR + address layout */
+  .qr-layout {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(14px, 2.4vw, 24px);
+    align-items: center;
+  }
+  @media (max-width: 560px) {
+    .qr-layout { grid-template-columns: 1fr; justify-items: center; }
+  }
+  .qr-box {
+    width: clamp(140px, 30vw, 180px);
+    height: clamp(140px, 30vw, 180px);
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px;
+    display: grid; place-items: center;
+    box-shadow: 0 8px 32px -8px rgba(0,0,0,0.6);
+    flex-shrink: 0;
+    position: relative;
+  }
+  .qr-box canvas { width: 100%; height: 100%; display: block; }
+  .qr-loading {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs); color: #333;
+    text-align: center;
+  }
+  .addr-block { min-width: 0; width: 100%; }
+  .addr-label {
+    font-size: var(--fs-xs); color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.9px;
+    font-weight: 600; margin-bottom: 6px;
+  }
+  .addr-value {
+    font-family: var(--font-mono);
+    font-size: clamp(11.5px, 1.8vw, 13px);
+    font-weight: 600;
+    color: var(--text);
+    background: rgba(11,15,24,0.7);
+    border: 1px solid var(--border-bright);
+    border-radius: 12px;
+    padding: 14px 16px;
+    word-break: break-all;
+    line-height: 1.5;
+    user-select: all;
+    cursor: text;
+  }
+  .addr-actions {
+    display: flex; gap: 8px; margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .addr-btn {
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    font-size: var(--fs-sm); font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-sans);
+    min-height: 40px;
+    display: inline-flex; align-items: center; gap: 6px;
+    flex: 1;
+    justify-content: center;
+  }
+  .addr-btn:hover { border-color: var(--xmas-green); color: var(--xmas-green); }
+  .addr-btn.copied {
+    background: rgba(34,197,94,0.16);
+    border-color: rgba(34,197,94,0.5);
+    color: var(--green);
+  }
+  .addr-btn.primary {
+    background: linear-gradient(135deg, var(--xmas-red), var(--xmas-green));
+    border: none; color: #fff; font-weight: 700;
+  }
+  .addr-btn.primary:hover { color: #fff; opacity: 0.92; }
+
+  .crypto-warn {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.28);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+  .crypto-warn strong { color: var(--xmas-gold); }
+  .crypto-warn.red { background: rgba(220,38,38,0.08); border-color: rgba(220,38,38,0.32); }
+  .crypto-warn.red strong { color: #fca5a5; }
+
+  /* Amount send button */
+  .amount-cta {
+    margin-top: 16px;
+    padding: 14px 20px;
+    border-radius: 12px; border: none;
+    background: linear-gradient(135deg, var(--xmas-red), var(--xmas-green));
+    color: #fff; font-weight: 700; font-size: var(--fs-base);
+    cursor: pointer;
+    width: 100%;
+    min-height: 48px;
+    font-family: var(--font-sans);
+    box-shadow: 0 8px 24px -6px rgba(220,38,38,0.6);
+    transition: transform 0.1s, box-shadow 0.2s, opacity 0.2s;
+    -webkit-tap-highlight-color: transparent;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .amount-cta:hover { box-shadow: 0 10px 32px -6px rgba(220,38,38,0.8); }
+  .amount-cta:active { transform: scale(0.98); }
+  .amount-cta:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+  /* Confirm modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(4, 6, 12, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    width: 100%; max-width: 480px;
+    background: rgba(19, 24, 38, 0.98);
+    border: 1px solid var(--border-bright);
+    border-radius: 18px;
+    padding: clamp(20px, 4vw, 28px);
+    box-shadow: 0 30px 80px -20px rgba(0,0,0,0.9);
+    transform: translateY(20px) scale(0.97);
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal h2 {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg); font-weight: 800;
+    margin-bottom: 16px;
+  }
+  .modal-rows { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+  .modal-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: var(--fs-sm); padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .modal-row:last-child { border-bottom: none; }
+  .modal-row span:first-child { color: var(--muted); flex-shrink: 0; }
+  .modal-row span:last-child {
+    font-family: var(--font-mono); font-weight: 600;
+    text-align: right; word-break: break-all;
+  }
+  .modal-actions { display: flex; gap: 10px; }
+  .btn-ghost {
+    flex: 1; padding: 12px; border-radius: 10px;
+    background: transparent; border: 1px solid var(--border-bright);
+    color: var(--text); font-weight: 600; font-size: var(--fs-sm);
+    cursor: pointer; min-height: 44px; -webkit-tap-highlight-color: transparent;
+    font-family: var(--font-sans);
+  }
+  .btn-ghost:hover { border-color: var(--xmas-red); color: var(--xmas-red); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: calc(20px + env(safe-area-inset-bottom));
+    right: 20px; left: 20px; margin-left: auto;
+    max-width: min(340px, calc(100vw - 40px));
+    background: rgba(12, 17, 30, 0.96); border: 1px solid var(--border-bright);
+    padding: 13px 18px; border-radius: 12px;
+    font-size: var(--fs-sm); font-weight: 500;
+    box-shadow: 0 20px 50px -10px rgba(0,0,0,0.8);
+    backdrop-filter: blur(20px);
+    opacity: 0; transform: translateY(16px);
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+    pointer-events: none; z-index: 400;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.ok { border-color: rgba(34,197,94,0.5); }
+  .toast.err { border-color: rgba(239,68,68,0.5); }
+
+  .step-list {
+    display: grid; gap: 10px;
+    margin-bottom: var(--gap);
+  }
+  .step {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 12px 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--xmas-red), var(--xmas-green));
+    display: grid; place-items: center;
+    font-family: var(--font-display); font-weight: 800; font-size: 12px; color: #fff;
+    flex-shrink: 0;
+  }
+  .step-text {
+    font-size: var(--fs-sm); color: var(--text);
+    line-height: 1.5; padding-top: 3px;
+  }
+  .step-text strong { color: var(--xmas-gold); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="aurora"></div>
+<div class="noise"></div>
+<div class="snow-layer" id="snow-layer"></div>
+
+<div class="topbar">
+  <div class="tb-left">
+    <div class="brand-orb"><span>₿</span></div>
+    <div class="tb-title">
+      <h1>Bitcoin <b>Trading System</b></h1>
+      <div class="tb-sub">deposit · fiat &amp; crypto</div>
+    </div>
+  </div>
+  <div class="tb-right">
+    <a href="https://cod3x36.github.io/investor/" class="nav-link">Investor Panel →</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="page-head">
+    <div class="page-kicker">// Fund Your Account</div>
+    <h1 class="page-title">Make a Deposit</h1>
+    <p class="page-sub">
+      Choose how you want to fund your investment. Fiat via bank transfer, or crypto via any of our supported chains.
+      Your capital starts earning as soon as the transfer is confirmed.
+    </p>
+  </div>
+
+  <!-- Method tabs -->
+  <div class="method-tabs" id="method-tabs">
+    <button class="method-tab active" data-method="fiat">
+      <span class="mt-icon">🏦</span> Bank Transfer (NGN)
+    </button>
+    <button class="method-tab" data-method="crypto">
+      <span class="mt-icon">🪙</span> Crypto (BTC · ETH · USDT · USDC · SOL)
+    </button>
+  </div>
+
+  <!-- ============================================================
+       CURRENCY CONVERTER (shared across both panels)
+       ============================================================ -->
+  <div class="card converter-card">
+    <h3>Amount to Deposit</h3>
+    <div class="conv-grid">
+      <div class="conv-field">
+        <label for="usd-input">USD ($)</label>
+        <div class="conv-input-wrap">
+          <span class="conv-currency">$</span>
+          <input id="usd-input" type="number" inputmode="decimal" placeholder="0.00" min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="conv-arrow">⇄</div>
+      <div class="conv-field">
+        <label for="ngn-input">NGN (₦)</label>
+        <div class="conv-input-wrap">
+          <span class="conv-currency">₦</span>
+          <input id="ngn-input" type="number" inputmode="decimal" placeholder="0" min="0" step="1" />
+        </div>
+      </div>
+    </div>
+    <div class="conv-rate">
+      Exchange rate: <strong>₦1,500 = $1</strong> · live conversion as you type
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FIAT PANEL
+       ============================================================ -->
+  <div class="panel active" id="panel-fiat">
+    <div class="card">
+      <h3>Bank Transfer Details</h3>
+      <div class="info-block">
+        <div class="info-row">
+          <span class="info-label">Bank</span>
+          <span class="info-value">United Bank for Africa (UBA)</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Account Number</span>
+          <span class="info-value" id="fiat-account">2380916579</span>
+          <button class="copy-btn" data-copy="2380916579" data-copy-target="fiat-account">📋 Copy</button>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Account Name</span>
+          <span class="info-value">Uchenna Marvelous Udenze</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Amount to Send</span>
+          <span class="info-value" id="fiat-amount-out" style="color:var(--xmas-gold)">₦0</span>
+          <button class="copy-btn" data-copy-from="ngn-input">📋 Copy</button>
+        </div>
+      </div>
+
+      <div class="note">
+        <span class="n-icon">ℹ️</span>
+        <strong>Send the exact NGN amount above</strong> to the UBA account. In your bank app's transfer reference / narration, please include your full name so we can match the deposit to your account.
+      </div>
+
+      <div class="step-list" style="margin-top:20px">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Open your bank app and select <strong>Transfer → Other Banks → United Bank for Africa (UBA)</strong>.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Enter account number <strong>2380916579</strong> and confirm the account name reads <strong>Uchenna Marvelous Udenze</strong>.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Send the exact amount shown above. Save your transaction reference.</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-text">Click <strong>I've Sent the Money</strong> below and fill in the reference. Your deposit will be confirmed shortly.</div>
+        </div>
+      </div>
+
+      <button class="amount-cta" id="fiat-confirm-btn">I've Sent the Money →</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CRYPTO PANEL
+       ============================================================ -->
+  <div class="panel" id="panel-crypto">
+
+    <!-- Asset tabs -->
+    <div class="asset-tabs" id="asset-tabs">
+      <button class="asset-tab active" data-asset="BTC" data-network="bitcoin">
+        <span class="at-dot BTC">₿</span> BTC <span class="at-net">Bitcoin</span>
+      </button>
+      <button class="asset-tab" data-asset="ETH" data-network="erc20">
+        <span class="at-dot ETH">Ξ</span> ETH <span class="at-net">ERC-20</span>
+      </button>
+      <button class="asset-tab" data-asset="USDT" data-network="bep20">
+        <span class="at-dot USDT">₮</span> USDT <span class="at-net">BEP-20</span>
+      </button>
+      <button class="asset-tab" data-asset="USDT" data-network="trc20">
+        <span class="at-dot USDT">₮</span> USDT <span class="at-net">TRC-20</span>
+      </button>
+      <button class="asset-tab" data-asset="USDT" data-network="erc20">
+        <span class="at-dot USDT">₮</span> USDT <span class="at-net">ERC-20</span>
+      </button>
+      <button class="asset-tab" data-asset="USDC" data-network="bep20">
+        <span class="at-dot USDC">$</span> USDC <span class="at-net">BEP-20</span>
+      </button>
+      <button class="asset-tab" data-asset="USDC" data-network="erc20">
+        <span class="at-dot USDC">$</span> USDC <span class="at-net">ERC-20</span>
+      </button>
+      <button class="asset-tab" data-asset="USDC" data-network="solana">
+        <span class="at-dot USDC">$</span> USDC <span class="at-net">Solana</span>
+      </button>
+      <button class="asset-tab" data-asset="SOL" data-network="solana">
+        <span class="at-dot SOL">◎</span> SOL <span class="at-net">Solana</span>
+      </button>
+    </div>
+
+    <!-- Dynamic crypto detail card -->
+    <div class="crypto-card" id="crypto-card">
+      <div class="crypto-head">
+        <div class="crypto-title" id="crypto-title">—</div>
+        <div class="crypto-net" id="crypto-net">—</div>
+      </div>
+
+      <div class="qr-layout">
+        <div class="qr-box" id="qr-box">
+          <div class="qr-loading" id="qr-loading">Generating QR…</div>
+          <canvas id="qr-canvas" width="180" height="180" style="display:none"></canvas>
+        </div>
+        <div class="addr-block">
+          <div class="addr-label">Send to this address</div>
+          <div class="addr-value" id="crypto-address">—</div>
+          <div class="addr-actions">
+            <button class="addr-btn primary" id="copy-address-btn">📋 Copy Address</button>
+            <button class="addr-btn" id="show-qr-btn">🔳 Show QR</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="crypto-warn" id="crypto-warn">
+        <strong>Important:</strong> Send only <span id="warn-asset">the selected asset</span> on <span id="warn-network">the selected network</span>. Sending any other asset or using a different network may result in permanent loss of funds.
+      </div>
+
+      <div class="crypto-warn red" id="crypto-min-warn" style="display:none">
+        <strong>Minimum deposit:</strong> <span id="min-amount-text">—</span>. Smaller amounts may be lost to network fees.
+      </div>
+
+      <button class="amount-cta" id="crypto-confirm-btn">I've Sent the Crypto →</button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ============================================================
+     CONFIRM MODAL
+     ============================================================ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modal-title">Confirm Deposit</h2>
+    <div class="modal-rows" id="modal-rows"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="modal-cancel">Cancel</button>
+      <button class="amount-cta" id="modal-confirm" style="margin-top:0;flex:1">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   CONFIG — from the PDF
+   ============================================================ */
+const RATE_NGN_PER_USD = 1500;
+
+const FIAT = {
+  bank: "United Bank for Africa (UBA)",
+  account: "2380916579",
+  accountName: "Uchenna Marvelous Udenze"
+};
+
+/* Crypto addresses — verbatim from the PDF */
+const CRYPTO_ADDRESSES = {
+  "BTC:bitcoin":  { address: "15Qr2muJ3ynsKi9a3whV28puPL9AVsq1jB", min: 0.0001,  label: "BTC",  networkLabel: "Bitcoin" },
+  "ETH:erc20":    { address: "0x4e4f02d4a63e79f698339b4bc3214fac72bab917", min: 0.005,   label: "ETH",  networkLabel: "ERC-20" },
+  "USDT:bep20":   { address: "0x4e4f02d4a63e79f698339b4bc3214fac72bab917", min: 10,      label: "USDT", networkLabel: "BEP-20" },
+  "USDT:trc20":   { address: "TTQuo93esC7R78mLxe9EfF492L7f5CXYvz", min: 10,      label: "USDT", networkLabel: "TRC-20" },
+  "USDT:erc20":   { address: "0x4e4f02d4a63e79f698339b4bc3214fac72bab917", min: 10,      label: "USDT", networkLabel: "ERC-20" },
+  "USDC:bep20":   { address: "0x4e4f02d4a63e79f698339b4bc3214fac72bab917", min: 10,      label: "USDC", networkLabel: "BEP-20" },
+  "USDC:erc20":   { address: "0x4e4f02d4a63e79f698339b4bc3214fac72bab917", min: 10,      label: "USDC", networkLabel: "ERC-20" },
+  "USDC:solana":  { address: "8zoxPBazPYBaJuJSWv2XhWP73gLuYs5JVhMZkhrvxE5D", min: 10,      label: "USDC", networkLabel: "Solana" },
+  "SOL:solana":   { address: "8zoxPBazPYBaJuJSWv2XhWP73gLuYs5JVhMZkhrvxE5D", min: 0.1,     label: "SOL",  networkLabel: "Solana" }
+};
+
+const ADMIN_KEY = "btc_admin_v1";
+let selectedAsset = "BTC";
+let selectedNetwork = "bitcoin";
+let pendingDeposit = null;
+
+/* ============================================================
+   SNOWFALL
+   ============================================================ */
+function initSnowfall() {
+  const layer = document.getElementById("snow-layer");
+  const isMobile = window.innerWidth < 600;
+  const count = isMobile ? 25 : 50;
+  const flakes = ["❄", "❅", "❆", "•", "✻", "✼"];
+  for (let i = 0; i < count; i++) {
+    const f = document.createElement("div");
+    f.className = "snowflake";
+    f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    f.style.left = Math.random() * 100 + "%";
+    const size = 8 + Math.random() * 14;
+    f.style.fontSize = size + "px";
+    f.style.animationDuration = (8 + Math.random() * 12) + "s";
+    f.style.animationDelay = (-Math.random() * 10) + "s";
+    f.style.opacity = 0.35 + Math.random() * 0.55;
+    f.style.setProperty("--drift", (Math.random() * 120 - 60) + "px");
+    f.style.setProperty("--spin", (Math.random() * 720 - 360) + "deg");
+    layer.appendChild(f);
+  }
+}
+
+/* ============================================================
+   MINI QR GENERATOR
+   Draws a deterministic pseudo-QR from the string.
+   Visual only — for real QR encoding swap in a library like
+   https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js
+   ============================================================ */
+function drawPseudoQR(canvas, text) {
+  if (!canvas || !text) return;
+  const ctx = canvas.getContext("2d");
+  const size = canvas.width;
+  const modules = 25;
+  const cell = size / modules;
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = "#000000";
+
+  // Hash function
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  function rand(seed) {
+    let x = seed | 0;
+    x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+    x = Math.imul(x ^ (x >>> 16), 0x45d9f3b);
+    x = x ^ (x >>> 16);
+    return (x >>> 0) / 4294967296;
+  }
+
+  // Finders (3 corners)
+  const finderPositions = [[0,0], [modules-7,0], [0,modules-7]];
+  finderPositions.forEach(([fx, fy]) => {
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(fx*cell, fy*cell, 7*cell, 7*cell);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect((fx+1)*cell, (fy+1)*cell, 5*cell, 5*cell);
+    ctx.fillStyle = "#000000";
+    ctx.fillRect((fx+2)*cell, (fy+2)*cell, 3*cell, 3*cell);
+  });
+
+  // Data modules
+  for (let y = 0; y < modules; y++) {
+    for (let x = 0; x < modules; x++) {
+      // Skip finder zones
+      const inFinder =
+        (x < 8 && y < 8) ||
+        (x >= modules - 8 && y < 8) ||
+        (x < 8 && y >= modules - 8);
+      if (inFinder) continue;
+      const r = rand(h ^ (x * 73856093) ^ (y * 19349663));
+      if (r > 0.5) {
+        ctx.fillRect(x*cell, y*cell, cell, cell);
+      }
+    }
+  }
+
+  // Timing pattern
+  ctx.fillStyle = "#000000";
+  for (let i = 8; i < modules - 8; i += 2) {
+    ctx.fillRect(i*cell, 6*cell, cell, cell);
+    ctx.fillRect(6*cell, i*cell, cell, cell);
+  }
+}
+
+/* ============================================================
+   CURRENCY CONVERTER
+   ============================================================ */
+const usdInput = document.getElementById("usd-input");
+const ngnInput = document.getElementById("ngn-input");
+const fiatAmountOut = document.getElementById("fiat-amount-out");
+
+function fmtNgn(n) {
+  if (!n || n <= 0) return "₦0";
+  return "₦" + Math.round(n).toLocaleString();
+}
+function fmtUsd(n) {
+  if (!n || n <= 0) return "$0.00";
+  return "$" + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+usdInput.addEventListener("input", () => {
+  const usd = parseFloat(usdInput.value) || 0;
+  const ngn = usd * RATE_NGN_PER_USD;
+  ngnInput.value = ngn > 0 ? Math.round(ngn) : "";
+  fiatAmountOut.textContent = fmtNgn(ngn);
+});
+ngnInput.addEventListener("input", () => {
+  const ngn = parseFloat(ngnInput.value) || 0;
+  const usd = ngn / RATE_NGN_PER_USD;
+  usdInput.value = usd > 0 ? usd.toFixed(2) : "";
+  fiatAmountOut.textContent = fmtNgn(ngn);
+});
+
+/* ============================================================
+   METHOD TABS
+   ============================================================ */
+document.getElementById("method-tabs").addEventListener("click", e => {
+  const tab = e.target.closest(".method-tab");
+  if (!tab) return;
+  document.querySelectorAll(".method-tab").forEach(t => t.classList.remove("active"));
+  tab.classList.add("active");
+  const m = tab.dataset.method;
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + m));
+});
+
+/* ============================================================
+   CRYPTO — asset tab handler
+   ============================================================ */
+function renderCrypto(asset, network) {
+  selectedAsset = asset;
+  selectedNetwork = network;
+  const key = `${asset}:${network}`;
+  const cfg = CRYPTO_ADDRESSES[key];
+  if (!cfg) return;
+
+  // Title + net badge
+  document.getElementById("crypto-title").textContent = `${cfg.label} · ${cfg.networkLabel}`;
+  const netBadge = document.getElementById("crypto-net");
+  netBadge.textContent = cfg.networkLabel;
+  netBadge.className = "crypto-net" + (network === "bep20" || network === "erc20" ? " warn" : "");
+
+  // Address text
+  document.getElementById("crypto-address").textContent = cfg.address;
+
+  // Warnings
+  document.getElementById("warn-asset").textContent = cfg.label;
+  document.getElementById("warn-network").textContent = cfg.networkLabel;
+  document.getElementById("min-amount-text").textContent = `${cfg.min} ${cfg.label}`;
+  document.getElementById("crypto-min-warn").style.display = "block";
+
+  // QR
+  const canvas = document.getElementById("qr-canvas");
+  const loadingEl = document.getElementById("qr-loading");
+  canvas.style.display = "block";
+  loadingEl.style.display = "none";
+  drawPseudoQR(canvas, cfg.address);
+
+  // Reset copy button
+  const copyBtn = document.getElementById("copy-address-btn");
+  copyBtn.classList.remove("copied");
+  copyBtn.textContent = "📋 Copy Address";
+}
+
+document.getElementById("asset-tabs").addEventListener("click", e => {
+  const tab = e.target.closest(".asset-tab");
+  if (!tab) return;
+  document.querySelectorAll(".asset-tab").forEach(t => t.classList.remove("active"));
+  tab.classList.add("active");
+  renderCrypto(tab.dataset.asset, tab.dataset.network);
+});
+
+/* ============================================================
+   COPY BUTTONS
+   ============================================================ */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Fallback
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+}
+
+document.addEventListener("click", async e => {
+  const btn = e.target.closest(".copy-btn, #copy-address-btn");
+  if (!btn) return;
+
+  let text = "";
+  if (btn.id === "copy-address-btn") {
+    const cfg = CRYPTO_ADDRESSES[`${selectedAsset}:${selectedNetwork}`];
+    text = cfg ? cfg.address : "";
+  } else if (btn.dataset.copyFrom) {
+    const src = document.getElementById(btn.dataset.copyFrom);
+    text = src ? src.value : "";
+  } else if (btn.dataset.copy) {
+    text = btn.dataset.copy;
+  }
+  if (!text) return;
+
+  const ok = await copyText(text);
+  if (!ok) return toast("Copy failed", "err");
+
+  const orig = btn.textContent;
+  btn.classList.add("copied");
+  btn.textContent = btn.id === "copy-address-btn" ? "✓ Copied" : "✓ Copied";
+  toast("Copied to clipboard", "ok");
+  setTimeout(() => {
+    btn.classList.remove("copied");
+    btn.textContent = btn.id === "copy-address-btn" ? "📋 Copy Address" : orig;
+  }, 1800);
+});
+
+/* Show QR button — toggles highlight around the QR */
+document.getElementById("show-qr-btn").addEventListener("click", () => {
+  const qr = document.getElementById("qr-box");
+  qr.scrollIntoView({ behavior: "smooth", block: "center" });
+  qr.style.transition = "transform 0.3s, box-shadow 0.3s";
+  qr.style.transform = "scale(1.06)";
+  qr.style.boxShadow = "0 0 32px rgba(34,197,94,0.6), 0 8px 32px -8px rgba(0,0,0,0.6)";
+  setTimeout(() => {
+    qr.style.transform = "";
+    qr.style.boxShadow = "";
+  }, 900);
+});
+
+/* ============================================================
+   DEPOSIT CONFIRM FLOW
+   ============================================================ */
+function showConfirmModal(kind) {
+  const usd = parseFloat(usdInput.value) || 0;
+  const ngn = parseFloat(ngnInput.value) || 0;
+
+  if (usd <= 0) return toast("Enter a deposit amount first", "err");
+
+  const rows = [];
+
+  if (kind === "fiat") {
+    if (ngn < 1000) return toast("Minimum fiat deposit is ₦1,000", "err");
+    rows.push(["Method", "Bank Transfer (UBA)"]);
+    rows.push(["Amount", fmtNgn(ngn)]);
+    rows.push(["USD Equivalent", fmtUsd(usd)]);
+    rows.push(["Bank", FIAT.bank]);
+    rows.push(["Account", FIAT.account]);
+    rows.push(["Account Name", FIAT.accountName]);
+  } else {
+    const cfg = CRYPTO_ADDRESSES[`${selectedAsset}:${selectedNetwork}`];
+    if (!cfg) return toast("Select an asset first", "err");
+    rows.push(["Method", "Crypto"]);
+    rows.push(["Asset", cfg.label]);
+    rows.push(["Network", cfg.networkLabel]);
+    rows.push(["Address", cfg.address.slice(0, 14) + "…" + cfg.address.slice(-6)]);
+    rows.push(["USD Equivalent", fmtUsd(usd)]);
+  }
+
+  document.getElementById("modal-title").textContent = kind === "fiat" ? "Confirm Bank Transfer" : "Confirm Crypto Transfer";
+  document.getElementById("modal-rows").innerHTML = rows.map(([k, v]) =>
+    `<div class="modal-row"><span>${k}</span><span>${v}</span></div>`
+  ).join("");
+
+  pendingDeposit = { kind, usd, ngn };
+  document.getElementById("modal-overlay").classList.add("open");
+}
+
+document.getElementById("fiat-confirm-btn").addEventListener("click", () => showConfirmModal("fiat"));
+document.getElementById("crypto-confirm-btn").addEventListener("click", () => showConfirmModal("crypto"));
+
+document.getElementById("modal-cancel").addEventListener("click", () => {
+  pendingDeposit = null;
+  document.getElementById("modal-overlay").classList.remove("open");
+});
+
+document.getElementById("modal-confirm").addEventListener("click", () => {
+  if (!pendingDeposit) return;
+
+  // Record the pending deposit in admin store so the admin dashboard sees it
+  try {
+    const raw = localStorage.getItem(ADMIN_KEY);
+    const admin = raw ? JSON.parse(raw) : { investors: [], tranches: [], payouts: [], engine: {}, pendingDeposits: [] };
+    if (!admin.pendingDeposits) admin.pendingDeposits = [];
+    admin.pendingDeposits.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      kind: pendingDeposit.kind,
+      asset: pendingDeposit.kind === "fiat" ? "NGN" : selectedAsset,
+      network: pendingDeposit.kind === "fiat" ? "bank" : selectedNetwork,
+      usd: pendingDeposit.usd,
+      ngn: pendingDeposit.ngn,
+      submittedAt: Date.now(),
+      status: "awaiting_confirmation"
+    });
+    localStorage.setItem(ADMIN_KEY, JSON.stringify(admin));
+  } catch (e) {
+    // localStorage may be unavailable; don't break the flow
+  }
+
+  const msg = pendingDeposit.kind === "fiat"
+    ? "Deposit recorded. We'll confirm your transfer shortly."
+    : "Deposit recorded. We'll confirm once the transaction confirms on-chain.";
+
+  toast(msg, "ok");
+  document.getElementById("modal-overlay").classList.remove("open");
+  pendingDeposit = null;
+
+  // Reset inputs after a moment
+  setTimeout(() => {
+    usdInput.value = "";
+    ngnInput.value = "";
+    fiatAmountOut.textContent = "₦0";
+  }, 600);
+});
+
+/* Close modal on backdrop or Escape */
+document.getElementById("modal-overlay").addEventListener("click", e => {
+  if (e.target.id === "modal-overlay") {
+    pendingDeposit = null;
+    document.getElementById("modal-overlay").classList.remove("open");
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.getElementById("modal-overlay").classList.contains("open")) {
+    pendingDeposit = null;
+    document.getElementById("modal-overlay").classList.remove("open");
+  }
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(msg, type = "ok") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = `toast show ${type}`;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+initSnowfall();
+renderCrypto("BTC", "bitcoin");
+</script>
+</body>
+</html>
